@@ -81,7 +81,10 @@ export function getSubmissionTrend(submissions, days = 7) {
 export async function createUserAccount({ username, password, role, organizationId }) {
   let secondaryApp = null;
   try {
-    const email = `${username}@fieldcollect.local`;
+    const existingSnap = await getDocs(query(collection(db, "users"), where("username", "==", username)));
+    const alreadyExists = existingSnap.docs.some(d => d.data().organizationId === organizationId);
+    if (alreadyExists) return { success: false, error: "Username already exists in this organization." };
+    const email = `${username}_${Date.now()}@fieldcollect.local`;
     secondaryApp = initializeApp(firebaseConfig, `secondary-${Date.now()}`);
     const secondaryAuth = getAuth(secondaryApp);
     const userCred = await createUserWithEmailAndPassword(secondaryAuth, email, password);

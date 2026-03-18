@@ -64,6 +64,7 @@ export default function SubmissionsPage({ selectedOrg }) {
   const [confirmApproveAll, setConfirmApproveAll] = useState(false);
 
   const isSuperAdmin = profile?.role === "superAdmin";
+  const isOrgAAdmin = !isSuperAdmin && profile?.organizationId === "orgA";
 
   async function loadData() {
     setLoading(true);
@@ -219,16 +220,18 @@ export default function SubmissionsPage({ selectedOrg }) {
           <p className="text-sm text-gray-500 mt-1">{filtered.length} submission{filtered.length !== 1 ? "s" : ""}</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex bg-gray-100 rounded-lg p-1">
-            <button onClick={() => setViewMode("table")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${viewMode === "table" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>
-              <List className="w-3.5 h-3.5" />Table
-            </button>
-            <button onClick={() => setViewMode("map")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${viewMode === "map" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>
-              <Map className="w-3.5 h-3.5" />Map
-            </button>
-          </div>
+          {!isOrgAAdmin && (
+            <div className="flex bg-gray-100 rounded-lg p-1">
+              <button onClick={() => setViewMode("table")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${viewMode === "table" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>
+                <List className="w-3.5 h-3.5" />Table
+              </button>
+              <button onClick={() => setViewMode("map")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${viewMode === "map" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>
+                <Map className="w-3.5 h-3.5" />Map
+              </button>
+            </div>
+          )}
           <button onClick={loadData} className="p-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">
             <RefreshCw className={`w-4 h-4 text-gray-500 ${loading ? "animate-spin" : ""}`} />
           </button>
@@ -358,7 +361,7 @@ export default function SubmissionsPage({ selectedOrg }) {
                     <th className="px-4 py-3 text-left font-medium text-gray-500">Respondent</th>
                     {isSuperAdmin && <th className="px-4 py-3 text-left font-medium text-gray-500">Org</th>}
                     <th className="px-4 py-3 text-left font-medium text-gray-500">Notes</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500">Location</th>
+                    {!isOrgAAdmin && <th className="px-4 py-3 text-left font-medium text-gray-500">Location</th>}
                     <th className="px-4 py-3 text-left font-medium text-gray-500">Date</th>
                     <th className="px-4 py-3 text-left font-medium text-gray-500">Status</th>
                     <th className="px-4 py-3 text-left font-medium text-gray-500">Actions</th>
@@ -400,14 +403,16 @@ export default function SubmissionsPage({ selectedOrg }) {
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-3">
-                        {sub.location ? (
-                          <div className="flex items-center gap-1 text-xs text-gray-500">
-                            <MapPin className="w-3 h-3 shrink-0" />
-                            <span className="truncate max-w-[100px]">{sub.location.address || `${sub.location.latitude?.toFixed(4)}, ${sub.location.longitude?.toFixed(4)}`}</span>
-                          </div>
-                        ) : <span className="text-xs text-gray-400">No GPS</span>}
-                      </td>
+                      {!isOrgAAdmin && (
+                        <td className="px-4 py-3">
+                          {sub.location ? (
+                            <div className="flex items-center gap-1 text-xs text-gray-500">
+                              <MapPin className="w-3 h-3 shrink-0" />
+                              <span className="truncate max-w-[100px]">{sub.location.address || `${sub.location.latitude?.toFixed(4)}, ${sub.location.longitude?.toFixed(4)}`}</span>
+                            </div>
+                          ) : <span className="text-xs text-gray-400">No GPS</span>}
+                        </td>
+                      )}
                       <td className="px-4 py-3 text-xs text-gray-500">
                         {sub.submittedAt ? new Date(sub.submittedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "-"}
                       </td>
@@ -583,7 +588,12 @@ export default function SubmissionsPage({ selectedOrg }) {
                 <span className="text-sm text-gray-500">{selected.submittedAt ? new Date(selected.submittedAt).toLocaleString() : ""}</span>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                {[["Customer Name", selected.formData?.name], ["Submitted By (App)", selected.userName]].map(([label, val]) => (
+                {[
+                  ["Customer Name", selected.formData?.name],
+                  ["Mobile Number", selected.formData?.mobile],
+                  ["Submitted By (App)", selected.userName],
+                  ...(selected.organizationId === "orgA" ? [["Town", selected.formData?.town]] : []),
+                ].map(([label, val]) => (
                   <div key={label}>
                     <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">{label}</p>
                     <p className="text-sm text-gray-900 mt-0.5">{val || "-"}</p>
@@ -606,7 +616,7 @@ export default function SubmissionsPage({ selectedOrg }) {
                   </div>
                 </div>
               )}
-              {selected.location && (
+              {!isOrgAAdmin && selected.location && (
                 <div>
                   <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Location</p>
                   <div className="flex items-start gap-2 mt-1">

@@ -15,7 +15,7 @@ function fmtDate(ts) {
 
 function fmtLocation(loc) {
   if (!loc) return "";
-  return loc.address || `${loc.latitude?.toFixed(6)}, ${loc.longitude?.toFixed(6)}`;
+  return loc.address || "";
 }
 
 // ── Ikman.lk (OrgA) org-admin export ────────────────────────────────────────
@@ -26,7 +26,8 @@ export function exportIkmanSubmissions(submissions, fileName = "Ikman_Export") {
     "Date": fmtDate(s.submittedAt),
     "App Username": s.userName || "",
     "Customer Name": s.formData?.name || "",
-    "Address": s.location?.address || "",
+    "Mobile Number": s.formData?.mobile || "",
+    "Town": s.formData?.town || "",
     "Photo URL": s.photoUrl || "",
     "Vehicle Number": s.customFieldData?.vehicleNumber || "",
   }));
@@ -43,6 +44,7 @@ export function exportWD40Submissions(submissions, fileName = "WD40_Export") {
     "Date": fmtDate(s.submittedAt),
     "App Username": s.userName || "",
     "Customer Name": s.formData?.name || "",
+    "Mobile Number": s.formData?.mobile || "",
     "Location": fmtLocation(s.location),
     "Photo URL": s.photoUrl || "",
     "Note": s.formData?.notes || "",
@@ -62,7 +64,8 @@ export function exportSuperAdminSubmissions(submissions, fileName = "FieldCollec
       "Date": fmtDate(s.submittedAt),
       "App Username": s.userName || "",
       "Customer Name": s.formData?.name || "",
-      "Address": s.location?.address || "",
+      "Mobile Number": s.formData?.mobile || "",
+      "Town": s.formData?.town || "",
       "Photo URL": s.photoUrl || "",
       "Vehicle Number": s.customFieldData?.vehicleNumber || "",
     }));
@@ -74,6 +77,7 @@ export function exportSuperAdminSubmissions(submissions, fileName = "FieldCollec
       "Date": fmtDate(s.submittedAt),
       "App Username": s.userName || "",
       "Customer Name": s.formData?.name || "",
+      "Mobile Number": s.formData?.mobile || "",
       "Location": fmtLocation(s.location),
       "Photo URL": s.photoUrl || "",
       "Note": s.formData?.notes || "",
